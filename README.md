@@ -1,53 +1,30 @@
-# أتمتة البيانات باستخدام Python
+# Python Data Automation
 
-مشروع تطبيقي يعرض استخدام Python في تنظيف ملفات CSV وفحص جودة البيانات وإعداد ملخصات بسيطة. الأمثلة تعليمية ولا تحتوي على بيانات حقيقية أو خاصة.
+Small, honest Python utilities for everyday data work — the kind of cleaning
+and reporting tasks behind employee/attendance data administration and Excel
+reporting, which I have done since December 2020.
 
-## ما يغطيه المشروع
+## Contents
+| File | What it does |
+|---|---|
+| `clean_csv.py` | CLI that trims whitespace, normalises headers to snake_case, removes duplicate and empty rows, and prints/writes a JSON summary |
+| `tests/test_clean_csv.py` | unittest suite for the cleaner |
 
-- قراءة ملفات CSV باستخدام مكتبة Python القياسية
-- إزالة المسافات الزائدة من أسماء الأعمدة والقيم
-- عدّ الصفوف والقيم المفقودة
-- حفظ نسخة منظفة من الملف
-- إعداد ملخص سريع لجودة البيانات
+A larger end-to-end example (seeded synthetic attendance data, cleaning with a
+quality report, charts, SQL KPIs) is in the `employee-attendance-analytics`
+repository.
 
-## مثال: تنظيف ملف CSV وفحصه
-
-```python
-import csv
-from collections import Counter
-
-INPUT_FILE = "data.csv"
-OUTPUT_FILE = "data_clean.csv"
-
-with open(INPUT_FILE, newline="", encoding="utf-8-sig") as source:
-    reader = csv.DictReader(source)
-    fieldnames = [name.strip() for name in (reader.fieldnames or [])]
-    rows = []
-    missing = Counter()
-
-    for raw_row in reader:
-        row = {
-            key.strip(): (value.strip() if isinstance(value, str) else value)
-            for key, value in raw_row.items()
-            if key is not None
-        }
-        rows.append(row)
-        for field in fieldnames:
-            if not row.get(field):
-                missing[field] += 1
-
-with open(OUTPUT_FILE, "w", newline="", encoding="utf-8") as target:
-    writer = csv.DictWriter(target, fieldnames=fieldnames)
-    writer.writeheader()
-    writer.writerows(rows)
-
-print(f"Rows: {len(rows)}")
-print(f"Columns: {len(fieldnames)}")
-print("Missing values:", dict(missing))
+## Usage
+```bash
+python clean_csv.py input.csv --output cleaned.csv --report report.json
+python -m unittest discover -s tests -v
 ```
+Standard library only — no dependencies.
 
-## طريقة الاستخدام
+## Skills
+Python 3 · argparse CLIs · csv/json handling · data cleaning ·
+defensive input handling · unit testing.
 
-1. ضع ملفًا باسم `data.csv` بجانب السكربت.
-2. شغّل السكربت باستخدام Python 3.
-3. راجع الملف الناتج `data_clean.csv` وملخص القيم المفقودة.
+## Author
+Mohammed Adel Saeed Ali — IT graduate (2026); completed Python, SQL and
+Power BI training. GitHub: https://github.com/masax300-ux
